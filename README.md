@@ -2,13 +2,39 @@
 
 Upload any paper. Understand it deeply. AI explanations with diagrams, examples, math and citations.
 
+> **Status:** in active development. PDFs work end to end today; other file types are planned (see [`docs/specs/ingestion.md`](docs/specs/ingestion.md)). Progress is logged in [`docs/progress.md`](docs/progress.md).
+
+## What it does
+
+- **Notebooks:** group your sources in notebooks, shown as a grid, a list or a drag-and-drop board.
+- **Upload that survives bad networks:** resumable uploads, a duplicate check, and live progress on each source card while it is read.
+- **Reads the whole paper:** text, tables and page layout with Docling, OCR only for scanned pages, and figures pulled out and captioned.
+- **Answers with citations:** streamed answers grounded in your sources. Each citation chip opens the PDF at the exact highlighted passage.
+- **Explains at your level:** pick an explanation level per chat. Answers can hold math (KaTeX), charts, worked examples and diagrams that draw themselves step by step.
+- **Study from the PDF:** select text to ask about it, get it explained, save it as a note or copy it. Choose which sources each answer may use.
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Web | Next.js, React, TypeScript, Tailwind CSS, Radix UI, Vercel AI SDK |
+| Answers and captions | Anthropic Claude (`LLM_MODEL`, `FAST_MODEL`) |
+| Embeddings | OpenAI `text-embedding-3-small` (1536 dims) |
+| Data | Supabase: Postgres with pgvector, hybrid search, Auth, Storage, Realtime, Row Level Security |
+| Ingestion | Python worker (FastAPI/uvicorn) with Docling and OCR, run by Inngest queues |
+| Rendering | react-markdown, KaTeX, Mermaid, Recharts, pdf.js |
+| Tests | Vitest, Testing Library, axe-core, Playwright, pytest |
+| Hosting | Vercel (web), Railway (worker) |
+
+## Repository layout
+
 ```
-tensorlm/
+TesnorLM.io/
 ├── apps/web/                 # Next.js app: UI, API routes, queue functions (cleanup, sweepers)
 ├── services/worker/          # Python worker: the ingest-document queue function (Docling, OCR, figures, embeddings)
-├── contracts/ingestion.json  # stage names, learner words, error copy, limits — shared by web and worker
+├── contracts/                # JSON shared by web and worker: ingestion stages and limits, chat events, answer format
 ├── supabase/migrations/      # Postgres schema, pgvector, RLS, hybrid search, stage machine, storage
-├── docs/                     # specs (docs/specs/ingestion.md), backlog, progress log, reports
+├── docs/                     # specs (ingestion, chat engine, product flow), backlog, progress log, reports
 └── .env.example
 ```
 
@@ -65,8 +91,8 @@ comment in [`.env.example`](.env.example); copy it to `.env` at the repo root (t
 ## 3. Setup
 
 ```bash
-git clone https://github.com/Hilal-11/tensorlm.git
-cd tensorlm
+git clone https://github.com/Hilal-11/TesnorLM.io.git
+cd TesnorLM.io
 cp .env.example .env                 # then fill it in
 
 cd apps/web && npm install && cd ../..
